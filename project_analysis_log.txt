@@ -54,5 +54,17 @@ cd ..
 ls ##this should show you your three sub directories analysis, data and scripts and your text file with the commands.
 
 
+##Now we can initialize a git repository in our project directory, then add our files, and connect our local git repo to the remote on GitHub! (Make sure you have created a repo on GitHub. Mine is named White-GenomicsAnalysis-AnalysisReport1.git
+##THIS ASSUMES YOU FOLLOWED THE COMMANDS IN CLASS TO SET UP YOUR SSH KEY AND ADD THAT TO GIT HUB ACCOUNT!!
+
+git init #sets up local repo
+git add . #adds all directories and files to local repo
+git commit -m "initial commit" #record changes so far into the minifs
+git remote add origin https://github.com/simpbizkitphd/White-GenomicAnalysis-AnalysisReport1 ## links to your GitHub repo
+git push -u origin master #now your local repo should be linked and added to GitHub!
+
+
+
+
 
 
