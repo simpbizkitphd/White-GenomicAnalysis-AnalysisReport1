@@ -1,0 +1,58 @@
+Project Analysis Log #1 HW 
+
+Commands for steps 1-4 of homework
+
+##We need to create a directory according to the instructions given in Homework #1. To do so, we should have a main project directory with multiple sub directories ,and more directories inside those!! Lots of files!##
+
+mkdir project ##our main directory
+cd project #the cd command puts us into our directory of interest, in this case project.
+
+nano project_analysis_log.txt ## fill in the commands to create the rest of the directory here. One done we can make our sub directories.
+
+mkdir data
+mkdir analysis
+mkdir scripts
+
+#Now we have our first three sub directories. Time to add two sub directories into our data directory.
+
+cd data
+
+## before we make more sub directories, we can make a placeholder text file here using nano
+
+nano placeholder.txt
+
+## now we make our next sub directories, and create a placeholder file in these too.
+
+mkdir raw
+cd raw
+nano sampledata.txt
+cd .. ##this command takes us back to the parent directory of where we are (in this case data)
+
+mkdir processed
+cd processed
+nano samplecleandata.txt
+cd ..
+cd .. ##doing this again will take us one step back to our project directory, or you could cd directly using the full file path. I prefer less typing lol
+
+
+#now to enter the analysis directory and make some more sub directories following the instructions. As before we can put a placeholder text file in each new directory.
+
+cd analysis
+nano analysisplaceholder.txt
+mkdir fastqc
+cd fastqc
+nano anotherplaceholder.txt
+cd ..
+mkdir bamqc
+cd bamqc
+nano placeholderbam.txt
+cd .. #now we are back in the analysis sub directory.
+
+
+##And now we can go back to our project directory and check what is in there before we are all done!
+cd ..
+ls ##this should show you your three sub directories analysis, data and scripts and your text file with the commands.
+
+
+
+
