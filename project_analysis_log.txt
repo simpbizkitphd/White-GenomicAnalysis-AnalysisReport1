@@ -1,5 +1,7 @@
-Project Analysis Log #1 HW 
+Project Analysis Log 
 
+ 
+HOMEWORK #1
 Commands for steps 1-4 of homework
 
 ##We need to create a directory according to the instructions given in Homework #1. To do so, we should have a main project directory with multiple sub directories ,and more directories inside those!! Lots of files!##
@@ -64,7 +66,104 @@ git remote add origin https://github.com/simpbizkitphd/White-GenomicAnalysis-Ana
 git push -u origin master #now your local repo should be linked and added to GitHub!
 
 
+HOMEWORK #2
+Working with BED files
 
+#First we need to pull our github repo to our directory on the HPC (this assumes that you have logged in to the hpc!!)
 
+#Get to my directory after logging in to the hpc
+cd data/Reynolds/snw0151
+
+#pull our github repo here
+git clone [git@github.com:simpbizkitphd/White-GenomicAnalysis-AnalysisReport1.git](https://github.com/simpbizkitphd/White-GenomicAnalysis-AnalysisReport1.git)
+
+##be sure to activate the conda environment too (i think we need it but idk fam)
+conda activate /data/Reynolds/GenomicAnalysisCourse/conda_envs/course_env
+
+##Now we copy the HW2 files from the HPC under the HW2 folder from our course to our own directory on the hpc. To od this we use the cp command and the * to denote all files at the end of the directory
+
+cp /data/Reynolds/GenomicAnalysisCourse/HW2/* /data/Reynolds/snw0151
+
+##Now that we have the copied files we can begin working on the homework tasks.
+
+##Task 1: Pulling large genomic intervals from a BED file
+#To do this task, I am going to use awk in a basic arithmetic manner to pull out the length column (>500bp) score column (>=100) information. First we need to pull the headers of the bed file so that we can figure out which numbers the columns are. 
+
+head hw2.bed #the columns are start 2 end 3 and score 5.
+
+#now we can do the awk command, and to save it to a new text file.
+
+awk '(($3 - $2) > 500) && ($5 >=100)' hw2.bed >hw2_intervals.bed
+                #if there is a header you should add $1/^cr[1-9].* before the rest of the command to remove the header (we went over this in class)
+
+        #We now have a file with each chromosome matching our search query!! slay
+
+##Task 2: find IID values that appear more than once and print to new file called hw2_duplicates.fam, then remove the duplicates from the hw2.fam file and get a count of the uniq fid in the file. Save to hw2_FID.counts
+
+        #For this task i had to do some googling. I think we can use the sort commands to find the duplicate IID's. First we should use awk to print the IID column.
+
+        awk '{print $2}' hw2.fam > hw2_iid.txt
+
+                #IN CLASS notes: we went over this and these are some of the solutions to use
+
+                cut -f2 hw2.fam > | sort | uniq -d  > hw2_iid.txt
+
+        ##Now that we printed them, we can use sort with a -u flag to find and eliminate duplicate entries. I found a source for this here: https://servicenow.iu.edu/kb?id=kb_article_view&sysparm_article=KB0026045
+
+        sort -u hw2_iid.fam > hw2_duplicates.fam
+
+                        #In class notes
+                        grep -f hw2_iid.txt hw2.fam > hw2_duplicates.fam
+
+        #We can use awk to remove duplicates. (I asked my friend scott who is in school for computer science and codes for funsies about awk commands). My friend suggested using seen because this checks if thevalue has been seen before (i.e. a duplicate) based on column 2 ($2) and will remove it. the ! negates the value
+
+        awk '!seen[$2]++' hw2.fam > hw2_nodup.fam
+
+                #In class notes
+                grep -v -f hw2_iid.txt hw2.fam >hw2_nodup.fam  
+                        #(little v is the inverse search)
+
+        #and now we can do counts on this new file with no dups for the FID 's (I again asked my friend scott and this is what we came up with after consulting the awk manual. he is not well versed in awk but i think this should work for our purposes, and i dont like using AI so!!)
+
+        awk '{ count[$1]++ } END { for (fid in count) print count[fid], fid }' hw2_nodup.fam > hw2_FID.counts
+
+                #In class notes
+                cut -f1 hw2_nodups.fam | sort | uniq -c >hw2_FID.counts
+
+#Task 3:reformat fasta headers to a standardized naming scheme
+
+#First we pull the fasta header lines by using grep. we know the sample names are the text right after the > in the fasta file.
+
+ grep '^>' hw2.fa > hw2_fasta_names.txt
+
+        #In class notes
+        grep -P '>' hw2.fa > hw2_fasta_names.txt 
+
+ #now to rewrite the file to only include the first section (and not the stuff after the first underscore). I think we can use sed here but the syntax is very confusing. we need: ^. for the start of the header line, \([^_]*\) for selecting the stuff after the first underscore
+
+        #At this point i gave up so now these are all class notes
+
+sed -E 's/^>([^_]+).*/>\1/' hw2.fa > hw2_modID.fa
+
+##Task 4 Finding samples from a plink file
+
+#first we find all samples with FID's from russia. how many are there and how many unique FIDs from russia do you find?
+
+cut -f1 v62.0_HO_public.fam | grep Russia | wc -l 
+        #there were 986 
+        
+
+cut -f1 v62.0_HO_public.fam | grep Russia | sort | uniq | wc -l
+        #there are 323 files
+
+##Now, pick one of the FID's and use unix commands to isolate full lines for those samples only. Save to new file v62_<FID> .fam
+
+awk '$1 == "Russia_Siberia_Lena_EBA.SG"' v62.0_HO_public.fam > v62_Russia_Siberia_Lena_EBA.SG.fam
+
+Now upload to git with a new commit
+git add project_analysis_log.txt  #adds all directories and files to local repo
+git commit -m "second commit" 
+git remote add origin https://github.com/simpbizkitphd/White-GenomicAnalysis-AnalysisReport1 ## links to your GitHub repo
+git push -u origin master #now your local repo should be linked and added to GitHub!
 
 
