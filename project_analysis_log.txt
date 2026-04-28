@@ -66,6 +66,9 @@ git remote add origin https://github.com/simpbizkitphd/White-GenomicAnalysis-Ana
 git push -u origin master #now your local repo should be linked and added to GitHub!
 
 
+
+#################################
+
 HOMEWORK #2
 Working with BED files
 
@@ -167,3 +170,108 @@ git remote add origin https://github.com/simpbizkitphd/White-GenomicAnalysis-Ana
 git push -u origin master #now your local repo should be linked and added to GitHub!
 
 
+##############################
+
+Homework 3
+
+#Fastq file QC
+
+#Task 1: Create a fastqc report for each of the fastq files
+    #First, make sure you are logged in to the HPC and activate the conda env
+    #now copy the HW3 files to your own folder (Make sure u cd into your folder too)
+
+    mkdir HW3
+    cp /data/Reynolds/GenomicAnalysisCourse/HW3/* /data/Reynolds/snw0151/HW3
+    
+    #copy your slurm scripts over for later
+    cp fastqc.sh /data/Reynolds/snw0151/HW3
+    cp fastp.sh /data/Reynolds/snw0151/HW3
+
+    #Now we can set up our slurm script to run the fastqc on the files. Be sure to change the time limit (i am going to use 1 hour) and the output names.
+    cd HW3
+    nano fastqc.sh
+        #add this script after you change the time and the output names!
+        conda activate /data/Reynolds/GenomicAnalysisCourse/conda_envs/course_env
+
+        cd /data/Reynolds/snw0151/HW3
+
+        fastqc -t 4 22018FL-04-01-12_S12_L002_R1_001.fastq.gz 22018FL-04-01-12_S12_L002_R2_001.fastq.gz
+        fastqc -t 4 22154FL-03-01-01_S1_L003_R1_001.fastq.gz 22154FL-03-01-01_S1_L003_R2_001.fastq.gz
+        fastqc -t 4 22018FL-04-01-21_S21_L007_R1_001.fastq.gz 22018FL-04-01-21_S21_L007_R2_001.fastq.gz
+
+        #Now check that you got the outputs in your fastqc error and output text, and then download them to your local machine to view the reports.
+
+        scp snw0151@10.119.6.131:/data/Reynolds/snw0151/HW3/*zip . ##be sure you are downloading to the right directory in a seperate command prompt not the hpc
+
+
+
+#Task 2: Perfmorm quality control steps to improve the fast1 files (use fastqc to check your qc after)
+
+#we copied our fastp script over from the one we did in class, but to make a new one you would input the following:
+
+nano fastp.sh
+
+#!/bin/bash
+#SBATCH --job-name=sabby_fastqc
+#SBATCH --output=fastp_output.txt
+#SBATCH --error=fastp_error.txt
+#SBATCH --partition=cpu
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=8GB
+#SBATCH --time=00:60:00
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=sabrinawhite@my.unthsc.edu
+
+cd /data/Reynolds/snw0151/HW3
+ 
+fastp -i 22018FL-04-01-12_S12_L002_R1_001.fastq.gz -I 22018FL-04-01-12_S12_L002_R2_001.fastq.gz -o 22018FL-04-01-12_S12_L002_R1_001_trimmed.fastq.gz -O 22018FL-04-01-12_S12_L002_R2_001_trimmed.fastq.gz --thread 4
+fastp -i 22154FL-03-01-01_S1_L003_R1_001.fastq.gz -I 22154FL-03-01-01_S1_L003_R2_001.fastq.gz -o 22154FL-03-01-01_S1_L003_R1_001_trimmed.fastq.gz -O 22154FL-03-01-01_S1_L003_R2_001_trimmed.fastq.gz --thread 4
+fastp -i 22018FL-04-01-21_S21_L007_R1_001.fastq.gz -I 22018FL-04-01-21_S21_L007_R2_001.fastq.gz -o 22018FL-04-01-21_S21_L007_R1_001_trimmed.fastq.gz -O 22018FL-04-01-21_S21_L007_R2_001_trimmed.fastq.gz --thread 4
+
+
+#run this and then fast qc it again using the same script from the first fastqc but edited to fit the new files!
+
+#i created a new script for the trimmed versions.
+
+nano fastqchw3_trim.sh
+
+#add this to the slurm for the next qc to work 
+
+#!/bin/bash
+#SBATCH --job-name=sabby_fastqc
+#SBATCH --output=fastqcHW3trim_output.txt
+#SBATCH --error=fastqcthw3trim_error.txt
+#SBATCH --partition=cpu
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=8GB
+#SBATCH --time=00:60:00
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=sabrinawhite@my.unthsc.edu
+
+conda activate /data/Reynolds/GenomicAnalysisCourse/conda_envs/course_env
+
+cd /data/Reynolds/snw0151/HW3
+
+fastqc -t 4 22018FL-04-01-12_S12_L002_R1_001_trimmed.fastq.gz 22018FL-04-01-12_S12_L002_R2_001_trimmed.fastq.gz
+fastqc -t 4 22154FL-03-01-01_S1_L003_R1_001_trimmed.fastq.gz 22154FL-03-01-01_S1_L003_R2_001_trimmed.fastq.gz
+fastqc -t 4 22018FL-04-01-21_S21_L007_R1_001_trimmed.fastq.gz 22018FL-04-01-21_S21_L007_R2_001_trimmed.fastq.gz
+
+#now download the new trimmed zip files using the scp from step 1 in a seperate command prompt window to get it to our local machine.
+
+#I downloaded the 6 zip files for the trimmed reads!
+
+#Task 3: Repeat process in step 2 until you are satisfied and ready for next stage of processing
+
+I did not want to do more than 1 time because i was worried that removing "duplicate" content would be actually removing things that i need to keep so i ran it once and that is that lol. The outputs looked okay, the adapter content was trimmed and there were only a few yellow warning areas but nothing that I think would prevent me from moving forward with these files.
+
+
+#now upload to git
+
+git add project_analysis_log.txt  #adds all directories and files to local repo
+git commit -m "third commit"                                      
+git remote add origin https://github.com/simpbizkitphd/White-GenomicAnalysis-AnalysisReport1 ## links to your GitHub repo
+git push git push -u origin master
